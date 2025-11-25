@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div>
+    {% for item in bookings %}
+    <pre id="reservations"></pre>
+    {% endfor %}
+</div>
+<script>
+
+    const bookings = JSON.parse('{{ bookings|safe }}');
+    console.log(bookings)
+    const pretty_bookings=JSON.stringify(bookings, null, 2);
+    document.getElementById('reservations').innerHTML= pretty_bookings;
+</script>
+{% endblock %}

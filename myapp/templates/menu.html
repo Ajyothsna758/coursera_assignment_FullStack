@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div>
+    <p>click on item name If you want to see more details of item </p>
+    <table border="1px">
+    <tr>
+        <th>Name</th>
+        <th>Price</th>
+        <th>category</th>
+        <th>Category Description</th>
+    </tr>
+    {% for item in menu %}
+    <tr>
+        <td><a href="{% url 'menu-detail' item.pk %}" style="text-decoration: none; color: forestgreen;">{{item.name}}</a></td>
+        <td>{{item.price}}</td>
+        <td>{{item.category.name}}</td>
+        <td>{{item.category.description}}</td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}

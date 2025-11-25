@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Book your reservation: </h1>
+<div style="display:flex;">
+    <div style="width: 50%;">
+    {% csrf_token %}
+    {% comment %} this is for form generation {% endcomment %}
+    <form action="" method="POST" id="form">
+    {% csrf_token %}
+    <p>
+        <label for="Name">Name:</label>
+        <input type="text" id="first_name" required=True placeholder="Enter your name">
+    </p>
+    <p>
+        <label for="reservation_date">Reservation Date:</label>
+        <input type="date" id="reservation_date" required="" placeholder="select date">
+    </p>
+    <p>
+        <label for="reservation_slot">Reservation Slot:</label>
+        <select id="reservation_slot">
+            <option value="0" disabled>select value</option>
+            <!-- <option value="1">1</option> -->
+        </select>
+    </p>
+    <button id="reserve">Reserve</button>
+    </form>
+    </div>
+    <div style="width: 50%;">
+        <h2>Bookings for <span id="today"></span></h2>
+        <div id="bookings"></div>
+    </div>
+</div>
+
+<!-- script content -->
+
+<script>
+  // helper to pad month/day
+  function pad(n){ return n.toString().padStart(2,'0'); }
+
+  // set date input to today (YYYY-MM-DD)
+  const now = new Date();
+  console.log("today:", now)
+  const year = now.getFullYear()
+  console.log(now.getMonth())
+  const month = pad(now.getMonth() + 1);
+  const day = pad(now.getDate());
+  document.getElementById("reservation_date").value = `${year}-${month}-${day}`;
+  console.log("reservation_date:", document.getElementById("reservation_date").value)
+
+  // update visible today text and fetch bookings when the input changes
+  document.getElementById("reservation_date").addEventListener("change", getBookings);
+
+  // call on load so today's slots show immediately
+  getBookings();
+
+  function getBookings(){
+    let reserved_slots = [];
+    const date = document.getElementById("reservation_date").value;
+    document.getElementById('today').innerHTML = date;
+
+    fetch("{% url 'bookings' %}" + "?date=" + date)
+      .then(response => response.json())
+      .then(data => {
+        reserved_slots = [];
+        let bookings = "";
+
+        // if no bookings, data may be [] — guard access
+        if (data.length === 0) {
+          // leave reserved_slots empty
+        } else {
+          for (const item of data){
+            // ensure we store numbers for comparison
+            const slotNum = Number(item.fields.reservation_slot);
+            reserved_slots.push(slotNum);
+            bookings += `<p>${item.fields.first_name} - ${formatTime(slotNum)}</p>`;
+          }
+        }
+
+        // build slot options (10 to 20)
+        let slot_options = '<option value="0" disabled selected>select Time</option>';
+        for (let i = 10; i <= 20; i++){
+          const label = formatTime(i);
+          if (reserved_slots.includes(i)){
+            slot_options += `<option value="${i}" disabled>${label} (booked)</option>`;
+          } else {
+            slot_options += `<option value="${i}">${label}</option>`;
+          }
+        }
+        document.getElementById("reservation_slot").innerHTML = slot_options;
+
+        if (bookings === "") bookings = "No Bookings";
+        document.getElementById("bookings").innerHTML = bookings;
+      })
+      .catch(err => {
+        console.error("Error fetching bookings:", err);
+        document.getElementById("bookings").innerHTML = "Error loading bookings";
+      });
+  }
+
+  function formatTime(time){
+    const ampm = time < 12 ? "AM" : "PM";
+    const t = time === 0 ? 12 : (time <= 12 ? time : time - 12);
+    return `${t} ${ampm}`;
+  }
+
+  // reserve button handler — prevent form submit and post JSON
+  document.getElementById("reserve").addEventListener("click", function (e){
+    e.preventDefault(); // <- important so the page doesn't reload
+    const formdata = {
+      first_name: document.getElementById("first_name").value,
+      reservation_date: document.getElementById("reservation_date").value,
+      reservation_slot: document.getElementById("reservation_slot").value,
+    };
+    fetch("{% url 'bookings' %}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formdata)
+    })
+    .then(response => response.text())
+    .then(data => {
+      // re-fetch bookings after a successful reserve
+      getBookings();
+    })
+    .catch(err => console.error("Reserve error:", err));
+  });
+</script>
+
+{% endblock %}

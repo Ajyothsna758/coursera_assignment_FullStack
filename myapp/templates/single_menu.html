@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<img src="{% static 'img/' %}{{item.id}}.jpeg" alt="{{item.name}}">
+<h2>Name: {{item.name}}</h2>
+<h3>Price: {{item.price}}</h3>
+<p>Category: {{item.category.name}}</p>
+<p>Category Description: {{item.category.description}}</p>
+{% endblock %}

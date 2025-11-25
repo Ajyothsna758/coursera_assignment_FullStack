@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>All reservations</h1>
+<table>
+    <tr>
+    <td>name</td>
+    <td>age</td>
+    <td>reservation date</td>
+    <td>members</td>
+</tr>
+{% for item in booking_table %}
+<tr>
+    <td>{{item.name}}</td>
+    <td>{{item.age}}</td>
+    <td>{{item.reservation_date}}</td>
+    <td>{{item.members}}</td>
+</tr>
+{% endfor %}
+</table>
+
+    <script>
+        const bookings= JSON.parse('{{ bookings|safe }}')
+        console.log(bookings)
+        const pretty_json= JSON.stringify(bookings, null, 2)
+    </script>
+{% endblock %}
